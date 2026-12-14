@@ -1421,6 +1421,810 @@ def _render_report_section(T: dict, key_suffix: str = ''):
                          use_container_width=True, height=420)
 
 
+# ── PSAM Translations ─────────────────────────────────────────────────────────
+_PSAM_LANG = {
+    'zh': {
+        'section_title': '广告数据分析',
+        'upload_caption': '上传 eBay 广告报告（单个 Excel 多 Sheet 或最多 4 个 CSV），自动识别类型',
+        'upload_label': '上传报告文件',
+        'detected': '已识别', 'missing': '缺少（对应模块留空）',
+        'no_data': '无法识别任何报告类型，请确认上传了 eBay 广告报告（PLG / PLP / Search Query）',
+        'tab_actions': '✅ 行动清单',
+        # KPIs
+        'impressions': '曝光量', 'clicks': '点击量', 'sold': '销售量',
+        'organic': '自然销售', 'ad_fees': '广告费', 'gmv': 'GMV',
+        'rate': '实际费率', 'plg_sold': 'PLG 销售量',
+        'impr_s': '曝光', 'click_s': '点击', 'sold_s': '出单',
+        'spend': '花费', 'revenue': '销售额',
+        # PLG
+        'cps_analysis': 'CPS 分析',
+        'cps_basis': '分析基础', 'cps_avg': '平均 CPS', 'cps_min': '最低 CPS', 'cps_max': '最高 CPS',
+        'cps_ok': 'CPS ≤ $10', 'cps_hi': 'CPS > $10 → 建议迁 PLP',
+        'cps_chart_title': 'CPS 分布（绿=健康 ≤$10，红=偏高 >$10）',
+        'cps_avg_label': '均值', 'cps_threshold': '$10 阈值',
+        'migrate_title': '推荐迁移至 PLP — {n} 条 Listing',
+        'listing_detail': 'Listing 明细',
+        'plp_campaign': 'PLP Campaign', 'plp_listing': 'PLP Listing 明细',
+        # Search terms
+        'kw_type': '词类型', 'kw_action': '建议',
+        'kw_core': '核心词', 'kw_category': '品类核心词', 'kw_longtail': '长尾词',
+        'kw_total': '{n} 条搜索词',
+        'tab_impr': '曝光最高', 'tab_click': '点击最多', 'tab_cvr': '转化最好', 'tab_spend': '花费最多',
+        'sug_bid_up': '加大出价', 'sug_hold': '维持出价',
+        'sug_pause': '建议暂停', 'sug_reduce': '降低出价', 'sug_watch': '观察',
+        'insight_top': '前 <b>{n}</b> 个词贡献了 80% 的总曝光',
+        'insight_waste': '<b>{n}</b> 个词有花费但 0 出单，建议暂停或降出价',
+        'insight_zero': '<b>{n}</b> 个词曝光>100 但无点击，检查相关性',
+        # Actions
+        'act_plp_title': '🎯 PLP 机会 Listing',
+        'act_plp_caption': 'PLG 有成交但 CPS > $10 → 建议转 PLP 精准控价',
+        'act_plp_ok': 'PLG 运营健康，暂无高成本 Listing ✅',
+        'act_plp_count': '共 **{n}** 条 Listing 符合迁移条件',
+        'act_kw_title': '🔑 搜索词关键动作',
+        'act_total': '搜索词总数', 'act_converting': '转化词 ✅',
+        'act_neg': '否词候选 ⚠️', 'act_irrelevant': '非相关词 🔇',
+        'act_neg_help': '点击>10 但无出单', 'act_irrel_help': '曝光>100 但无点击',
+        'act_neg_list': '**建议加否定（点击>10 无出单）**',
+        'act_expand': '**📝 拓词建议（来自高转化搜索词）**',
+        'act_core_kw': '核心词（单词）', 'act_long_kw': '长尾词（多词）',
+        'act_budget_title': '💰 预算风险测算',
+        'act_est_clicks': '预估日点击量', 'act_risk': '风险等级',
+        'risk_hi': '🔴 高风险', 'risk_mid': '🟡 中风险', 'risk_ok': '🟢 正常',
+        'budget_chart_title': '各活动预估日点击量 & 风险',
+        'cps_dist_xlabel': 'CPS ($)', 'cps_dist_ylabel': 'Listing 数量',
+        'no_plg': '未上传 PLG 报告', 'no_plp': '未上传 PLP Campaign / Listing 报告',
+        'no_query': '未上传 Search Query 报告', 'no_camp': '未上传 PLP Campaign 报告',
+        'no_opp': '暂无符合条件的 Listing',
+        'debug_title': '🔍 调试：读取到的列名（前几列）',
+        'ovr_no_data': '暂无 PLG / PLP 数据',
+        'ovr_gmv_chart': 'GMV 对比', 'ovr_roas_chart': 'ROAS 对比',
+        'ovr_target': '目标 10x', 'ovr_warn': '警戒 5x',
+        'plg_no_sales': '无有成交 Listing',
+    },
+    'en': {
+        'section_title': 'Ad Data Analysis',
+        'upload_caption': 'Upload eBay ad reports (single Excel multi-sheet or up to 4 CSVs) — auto-detected',
+        'upload_label': 'Upload Report Files',
+        'detected': 'Detected', 'missing': 'Missing (section left blank)',
+        'no_data': 'Cannot identify report type. Please upload a valid eBay ad report (PLG / PLP / Search Query).',
+        'tab_actions': '✅ Action List',
+        'impressions': 'Impressions', 'clicks': 'Clicks', 'sold': 'Sales Qty',
+        'organic': 'Organic Sales', 'ad_fees': 'Ad Fees', 'gmv': 'GMV',
+        'rate': 'Effective Rate', 'plg_sold': 'PLG Sales',
+        'impr_s': 'Impressions', 'click_s': 'Clicks', 'sold_s': 'Orders',
+        'spend': 'Ad Spend', 'revenue': 'Revenue',
+        'cps_analysis': 'CPS Analysis',
+        'cps_basis': 'Analysis Base', 'cps_avg': 'Avg CPS', 'cps_min': 'Min CPS', 'cps_max': 'Max CPS',
+        'cps_ok': 'CPS ≤ $10', 'cps_hi': 'CPS > $10 → Migrate to PLP',
+        'cps_chart_title': 'CPS Distribution (green=healthy ≤$10, red=high >$10)',
+        'cps_avg_label': 'Average', 'cps_threshold': '$10 Threshold',
+        'migrate_title': 'Recommended for PLP Migration — {n} Listings',
+        'listing_detail': 'Listing Details',
+        'plp_campaign': 'PLP Campaign', 'plp_listing': 'PLP Listing Details',
+        'kw_type': 'KW Type', 'kw_action': 'Action',
+        'kw_core': 'Core KW', 'kw_category': 'Category KW', 'kw_longtail': 'Long-tail KW',
+        'kw_total': '{n} Search Terms',
+        'tab_impr': 'Most Impressions', 'tab_click': 'Most Clicks', 'tab_cvr': 'Best CVR', 'tab_spend': 'Most Spend',
+        'sug_bid_up': 'Increase Bid', 'sug_hold': 'Maintain Bid',
+        'sug_pause': 'Pause Recommended', 'sug_reduce': 'Reduce Bid', 'sug_watch': 'Monitor',
+        'insight_top': 'Top <b>{n}</b> terms drive 80% of total impressions',
+        'insight_waste': '<b>{n}</b> terms have spend but 0 sales — suggest pausing or reducing bid',
+        'insight_zero': '<b>{n}</b> terms have 100+ impressions but 0 clicks — check relevance',
+        'act_plp_title': '🎯 PLP Opportunity Listings',
+        'act_plp_caption': 'PLG has sales but CPS > $10 → Migrate to PLP for cost control',
+        'act_plp_ok': 'PLG is healthy — no high-cost listings ✅',
+        'act_plp_count': '**{n}** listings qualify for PLP migration',
+        'act_kw_title': '🔑 Key Search Term Actions',
+        'act_total': 'Total Terms', 'act_converting': 'Converting KW ✅',
+        'act_neg': 'Neg Candidates ⚠️', 'act_irrelevant': 'Irrelevant KW 🔇',
+        'act_neg_help': 'Clicks>10, 0 sales', 'act_irrel_help': 'Impr>100, 0 clicks',
+        'act_neg_list': '**Suggested Negatives (clicks>10, 0 sales)**',
+        'act_expand': '**📝 Keyword Expansion (from top converting terms)**',
+        'act_core_kw': 'Core KW (1-word)', 'act_long_kw': 'Long-tail KW (multi-word)',
+        'act_budget_title': '💰 Budget Risk Analysis',
+        'act_est_clicks': 'Est. Daily Clicks', 'act_risk': 'Risk Level',
+        'risk_hi': '🔴 High Risk', 'risk_mid': '🟡 Medium Risk', 'risk_ok': '🟢 Normal',
+        'budget_chart_title': 'Est. Daily Clicks & Risk per Campaign',
+        'cps_dist_xlabel': 'CPS ($)', 'cps_dist_ylabel': 'No. of Listings',
+        'no_plg': 'PLG report not uploaded', 'no_plp': 'PLP Campaign / Listing report not uploaded',
+        'no_query': 'Search Query report not uploaded', 'no_camp': 'PLP Campaign report not uploaded',
+        'no_opp': 'No listings meet the migration criteria',
+        'debug_title': '🔍 Debug: columns found (first few)',
+        'ovr_no_data': 'No PLG / PLP data available',
+        'ovr_gmv_chart': 'GMV Comparison', 'ovr_roas_chart': 'ROAS Comparison',
+        'ovr_target': 'Target 10x', 'ovr_warn': 'Warn 5x',
+        'plg_no_sales': 'No listings with sales',
+    },
+    'hi': {
+        'section_title': 'विज्ञापन डेटा विश्लेषण',
+        'upload_caption': 'eBay विज्ञापन रिपोर्ट अपलोड करें (Excel या CSV) — प्रकार स्वतः पहचाना जाएगा',
+        'upload_label': 'रिपोर्ट फ़ाइलें अपलोड करें',
+        'detected': 'पहचाने गए', 'missing': 'लापता (अनुभाग खाली)',
+        'no_data': 'रिपोर्ट प्रकार पहचाना नहीं जा सका। कृपया eBay विज्ञापन रिपोर्ट अपलोड करें।',
+        'tab_actions': '✅ कार्य सूची',
+        'impressions': 'इंप्रेशन', 'clicks': 'क्लिक', 'sold': 'बिक्री',
+        'organic': 'ऑर्गेनिक बिक्री', 'ad_fees': 'विज्ञापन शुल्क', 'gmv': 'GMV',
+        'rate': 'प्रभावी दर', 'plg_sold': 'PLG बिक्री',
+        'impr_s': 'इंप्रेशन', 'click_s': 'क्लिक', 'sold_s': 'ऑर्डर',
+        'spend': 'व्यय', 'revenue': 'राजस्व',
+        'cps_analysis': 'CPS विश्लेषण',
+        'cps_basis': 'विश्लेषण आधार', 'cps_avg': 'औसत CPS', 'cps_min': 'न्यूनतम CPS', 'cps_max': 'अधिकतम CPS',
+        'cps_ok': 'CPS ≤ $10', 'cps_hi': 'CPS > $10 → PLP में स्थानांतरित करें',
+        'cps_chart_title': 'CPS वितरण (हरा=स्वस्थ ≤$10, लाल=अधिक >$10)',
+        'cps_avg_label': 'औसत', 'cps_threshold': '$10 सीमा',
+        'migrate_title': 'PLP माइग्रेशन के लिए अनुशंसित — {n} लिस्टिंग',
+        'listing_detail': 'लिस्टिंग विवरण',
+        'plp_campaign': 'PLP अभियान', 'plp_listing': 'PLP लिस्टिंग विवरण',
+        'kw_type': 'KW प्रकार', 'kw_action': 'कार्रवाई',
+        'kw_core': 'मुख्य KW', 'kw_category': 'श्रेणी KW', 'kw_longtail': 'लॉन्ग-टेल KW',
+        'kw_total': '{n} खोज शब्द',
+        'tab_impr': 'सर्वाधिक इंप्रेशन', 'tab_click': 'सर्वाधिक क्लिक', 'tab_cvr': 'सर्वश्रेष्ठ CVR', 'tab_spend': 'सर्वाधिक व्यय',
+        'sug_bid_up': 'बोली बढ़ाएं', 'sug_hold': 'बोली बनाए रखें',
+        'sug_pause': 'रोकने की सिफारिश', 'sug_reduce': 'बोली कम करें', 'sug_watch': 'निगरानी',
+        'insight_top': 'शीर्ष <b>{n}</b> शब्द 80% इंप्रेशन देते हैं',
+        'insight_waste': '<b>{n}</b> शब्दों पर व्यय है लेकिन 0 बिक्री — रोकने या बोली घटाने की सिफारिश',
+        'insight_zero': '<b>{n}</b> शब्दों पर 100+ इंप्रेशन लेकिन 0 क्लिक — प्रासंगिकता जांचें',
+        'act_plp_title': '🎯 PLP अवसर लिस्टिंग',
+        'act_plp_caption': 'PLG में बिक्री है लेकिन CPS > $10 → PLP में स्थानांतरित करें',
+        'act_plp_ok': 'PLG स्वस्थ है — कोई उच्च-लागत लिस्टिंग नहीं ✅',
+        'act_plp_count': '**{n}** लिस्टिंग माइग्रेशन के लिए योग्य',
+        'act_kw_title': '🔑 मुख्य खोज शब्द कार्रवाई',
+        'act_total': 'कुल शब्द', 'act_converting': 'परिवर्तित KW ✅',
+        'act_neg': 'नकारात्मक उम्मीदवार ⚠️', 'act_irrelevant': 'असंबंधित KW 🔇',
+        'act_neg_help': 'क्लिक>10, 0 बिक्री', 'act_irrel_help': 'इंप्रेशन>100, 0 क्लिक',
+        'act_neg_list': '**नकारात्मक के लिए सुझाए गए (क्लिक>10, 0 बिक्री)**',
+        'act_expand': '**📝 KW विस्तार (शीर्ष परिवर्तित शब्दों से)**',
+        'act_core_kw': 'मुख्य KW (1 शब्द)', 'act_long_kw': 'लॉन्ग-टेल KW (बहु-शब्द)',
+        'act_budget_title': '💰 बजट जोखिम विश्लेषण',
+        'act_est_clicks': 'अनुमानित दैनिक क्लिक', 'act_risk': 'जोखिम स्तर',
+        'risk_hi': '🔴 उच्च जोखिम', 'risk_mid': '🟡 मध्यम जोखिम', 'risk_ok': '🟢 सामान्य',
+        'budget_chart_title': 'अनुमानित दैनिक क्लिक और जोखिम',
+        'cps_dist_xlabel': 'CPS ($)', 'cps_dist_ylabel': 'लिस्टिंग संख्या',
+        'no_plg': 'PLG रिपोर्ट अपलोड नहीं', 'no_plp': 'PLP Campaign / Listing रिपोर्ट अपलोड नहीं',
+        'no_query': 'Search Query रिपोर्ट अपलोड नहीं', 'no_camp': 'PLP Campaign रिपोर्ट अपलोड नहीं',
+        'no_opp': 'कोई लिस्टिंग मानदंड पूरा नहीं करती',
+        'debug_title': '🔍 डीबग: पाए गए कॉलम नाम',
+        'ovr_no_data': 'PLG / PLP डेटा उपलब्ध नहीं',
+        'ovr_gmv_chart': 'GMV तुलना', 'ovr_roas_chart': 'ROAS तुलना',
+        'ovr_target': 'लक्ष्य 10x', 'ovr_warn': 'चेतावनी 5x',
+        'plg_no_sales': 'बिक्री के साथ कोई लिस्टिंग नहीं',
+    },
+}
+# ja / ko fall back to English
+_PSAM_LANG['ja'] = _PSAM_LANG['en']
+_PSAM_LANG['ko'] = _PSAM_LANG['en']
+
+
+def _pt(PT: dict, key: str, **kwargs) -> str:
+    v = PT.get(key, key)
+    return v.format(**kwargs) if kwargs else v
+
+
+# ── PSAM Analysis Module ───────────────────────────────────────────────────────
+
+_PC_PLG = {
+    'impressions': 'Promoted Listings Impressions (via eBay Placements)',
+    'clicks': 'Total Promoted Listings Clicks',
+    'sold': 'Total Promoted Listings Sold quantity',
+    'organic_sold': 'Organic Sold Quantity',
+    'sales': 'Total Promoted Listings Sales',
+    'ad_fees': 'Ad fees',
+    'roas': 'Return on Ad spend (Sales/Ad fees)',
+    'avg_cps': 'Average cost per sale',
+    'cvr': 'Promoted Listings Conversion rate (Promoted Listings Sold quantity/Promoted Listings Clicks)',
+    'title': 'Title', 'status': 'Status',
+    'price': 'Price (Current or Last Price)', 'campaign': 'Campaign name', 'item_id': 'Item ID',
+}
+_PC_CAMP = {
+    'campaign': 'Campaign name', 'status': 'Status', 'targeting': 'Targeting strategy',
+    'budget': 'Daily budget', 'max_cpc': 'Max CPC',
+    'impressions': 'Impressions', 'clicks': 'Clicks', 'ctr': 'CTR', 'sold': 'Sold quantity',
+    'ad_fees': 'Ad fees (in billing currency)', 'sales': 'Sales (in billing currency)',
+    'roas': 'Return on Ad spend (Sales/Ad fees)',
+    'avg_cps': 'Average cost per sale (in billing currency)',
+    'avg_cpc': 'Average cost per click (in billing currency)',
+}
+_PC_LIST = {
+    'campaign': 'Campaign name', 'item_id': 'Item ID', 'title': 'Title',
+    'status': 'Status', 'price': 'Price (Current or Last Price)',
+    'impressions': 'Impressions', 'clicks': 'Clicks', 'ctr': 'CTR', 'sold': 'Sold quantity',
+    'ad_fees': 'Ad fees', 'sales': 'Sales', 'roas': 'Return on Ad spend',
+    'avg_cps': 'Average cost per sale', 'avg_cpc': 'Average cost per click',
+}
+_PC_QUERY = {
+    'campaign': 'Campaign name', 'keyword': 'Seller Keyword', 'query': 'Search Query',
+    'impressions': 'Impressions', 'clicks': 'Clicks', 'ctr': 'CTR', 'sold': 'Sold quantity',
+    'ad_fees': 'Ad fees', 'sales': 'Sales', 'roas': 'Return on Ad spend',
+    'avg_cps': 'Average cost per sale', 'avg_cpc': 'Average cost per click',
+}
+
+
+def _psam_detect(df: pd.DataFrame):
+    cols_lower = {c.lower().strip() for c in df.columns}
+    has = lambda s: any(s in c for c in cols_lower)
+    if has('search query'): return 'query'
+    if has('promoted listings impressions'): return 'plg'
+    if has('max cpc') and not has('item id'): return 'campaign'
+    if has('item id') and has('average cost per click'): return 'listing'
+    return None
+
+
+def _find_col(df: pd.DataFrame, target: str):
+    if target in df.columns: return target
+    tl = target.lower()
+    for c in df.columns:
+        if c.lower().strip() == tl: return c
+    for c in df.columns:
+        if tl in c.lower() or c.lower() in tl: return c
+    return None
+
+
+def _pn(df, cm, k):
+    target = cm.get(k, '')
+    c = _find_col(df, target) if target else None
+    if c:
+        return pd.to_numeric(df[c].astype(str).str.replace(r'[$,%]', '', regex=True), errors='coerce').fillna(0)
+    return pd.Series([0.0] * len(df), index=df.index)
+
+
+def _ps(df, cm, k):
+    return float(_pn(df, cm, k).sum()) if df is not None and not df.empty else 0.0
+
+
+def _pc(df, cm, k):
+    target = cm.get(k, '')
+    c = _find_col(df, target) if target else None
+    return df[c].fillna('').astype(str) if c else pd.Series([''] * len(df))
+
+
+def _fm(v): return f'${v:,.2f}' if v else '—'
+def _fp(v):
+    if not v: return '—'
+    return f'{v*100:.2f}%' if v < 1 else f'{v:.2f}%'
+def _fn(v): return f'{int(v):,}' if v else '0'
+def _fr(v): return f'{v:.2f}x' if v else '—'
+def _rc(v): return '#2DB97C' if v >= 10 else '#E8A83E' if v >= 5 else '#E56F6F'
+
+
+def _kpi_html(cards):
+    n = len(cards)
+    inner = ''
+    for c in cards:
+        col = c.get('color', '#0A2540')
+        inner += (
+            f'<div style="background:#fff;border:1px solid #E3E8EF;border-radius:10px;padding:14px 12px;">'
+            f'<div style="font-size:10px;color:#8898AA;text-transform:uppercase;letter-spacing:.6px;font-weight:600">{c["label"]}</div>'
+            f'<div style="font-size:20px;font-weight:800;line-height:1.2;color:{col};margin:6px 0 2px">{c["value"]}</div>'
+            f'<div style="font-size:11px;color:#8898AA">{c.get("sub","")}</div>'
+            f'</div>'
+        )
+    return (f'<div style="display:grid;grid-template-columns:repeat({n},1fr);gap:10px;margin-bottom:14px">'
+            f'{inner}</div>')
+
+
+@st.cache_data(show_spinner=False)
+def _parse_psam(file_bytes: bytes, filename: str) -> dict:
+    D = {'plg': None, 'campaign': None, 'listing': None, 'query': None}
+    debug_cols = []
+
+    def _try(df):
+        df.columns = df.columns.str.strip()
+        debug_cols.extend(list(df.columns[:8]))
+        t = _psam_detect(df)
+        if t and D[t] is None:
+            D[t] = df
+            return True
+        return False
+
+    if filename.lower().endswith('.xlsx'):
+        try:
+            xls = pd.ExcelFile(BytesIO(file_bytes))
+            for sheet in xls.sheet_names:
+                for skip in (0, 1, 2, 3):
+                    try:
+                        df = pd.read_excel(xls, sheet_name=sheet, skiprows=skip)
+                        if _try(df): break
+                    except Exception: pass
+        except Exception: pass
+    else:
+        for enc in ('utf-8-sig', 'latin-1'):
+            for skip in (0, 1, 2, 3):
+                try:
+                    df = pd.read_csv(BytesIO(file_bytes), encoding=enc, skiprows=skip)
+                    if _try(df):
+                        return D
+                except Exception: continue
+    D['_debug_cols'] = debug_cols[:16]
+    return D
+
+
+def _overview_card_html(label: str, color: str, metrics: list) -> str:
+    rows_html = ''
+    for m in metrics:
+        val_color = m.get('color', '#0A2540')
+        rows_html += (
+            f'<div style="display:flex;justify-content:space-between;align-items:baseline;'
+            f'padding:7px 0;border-bottom:1px solid #F0F4F8;">'
+            f'<span style="font-size:12px;color:#8898AA">{m["label"]}</span>'
+            f'<span style="font-size:14px;font-weight:800;color:{val_color}">{m["value"]}</span>'
+            f'</div>'
+        )
+    return (
+        f'<div style="background:#fff;border:2px solid {color};border-radius:12px;overflow:hidden;">'
+        f'<div style="background:{color};padding:8px 14px;">'
+        f'<span style="color:#fff;font-size:12px;font-weight:800;letter-spacing:.5px">{label}</span>'
+        f'</div>'
+        f'<div style="padding:4px 14px 10px">{rows_html}</div>'
+        f'</div>'
+    )
+
+
+def _psam_overview(D, PT: dict = None):
+    PT = PT or _PSAM_LANG['zh']
+    plg, camp = D['plg'], D['campaign']
+    if plg is None and camp is None:
+        q = D.get('query')
+        if q is not None and not q.empty:
+            # Only Search Query uploaded — show its summary KPIs here
+            imp  = _ps(q, _PC_QUERY, 'impressions'); clk = _ps(q, _PC_QUERY, 'clicks')
+            sold = _ps(q, _PC_QUERY, 'sold');        fee = _ps(q, _PC_QUERY, 'ad_fees')
+            sal  = _ps(q, _PC_QUERY, 'sales')
+            roas = sal / fee if fee > 0 else 0
+            ctr  = clk / imp if imp > 0 else 0
+            cvr  = sold / clk if clk > 0 else 0
+            n_terms = len(q)
+            st.markdown(_kpi_html([
+                {'label': PT.get('impr_s','曝光'),   'value': _fn(imp)},
+                {'label': PT.get('click_s','点击'),  'value': _fn(clk)},
+                {'label': 'CTR',                     'value': _fp(ctr)},
+                {'label': PT.get('sold_s','出单'),   'value': _fn(sold)},
+                {'label': 'CVR',                     'value': _fp(cvr)},
+                {'label': PT.get('spend','花费'),    'value': _fm(fee)},
+                {'label': PT.get('revenue','销售额'),'value': _fm(sal)},
+                {'label': 'ROAS',                    'value': _fr(roas), 'color': _rc(roas)},
+            ]), unsafe_allow_html=True)
+            st.caption(PT.get('ovr_query_hint', f'共 {n_terms} 条搜索词 · 点击 🔍 Search Terms 查看详细分析'))
+        else:
+            st.info(PT.get('ovr_no_data','暂无 PLG / PLP 数据'))
+        return
+
+    # Collect per-product stats
+    sections = []
+    if plg is not None and not plg.empty:
+        imp  = _ps(plg, _PC_PLG, 'impressions'); clk = _ps(plg, _PC_PLG, 'clicks')
+        sold = _ps(plg, _PC_PLG, 'sold');        org = _ps(plg, _PC_PLG, 'organic_sold')
+        sales= _ps(plg, _PC_PLG, 'sales');       fees= _ps(plg, _PC_PLG, 'ad_fees')
+        roas = sales / fees if fees > 0 else 0
+        ctr  = clk / imp if imp > 0 else 0
+        cvr  = sold / clk if clk > 0 else 0
+        sections.append((PT.get('ovr_plg','PLG') + ' (Pay per Sale)', '#635BFF', [
+            {'label': PT['impressions'], 'value': _fn(imp)},
+            {'label': PT['clicks'],      'value': _fn(clk)},
+            {'label': 'CTR',             'value': _fp(ctr)},
+            {'label': PT['plg_sold'],    'value': _fn(sold)},
+            {'label': PT['organic'],     'value': _fn(org)},
+            {'label': 'CVR',             'value': _fp(cvr)},
+            {'label': PT['ad_fees'],     'value': _fm(fees)},
+            {'label': PT['gmv'],         'value': _fm(sales)},
+            {'label': 'ROAS',            'value': _fr(roas), 'color': _rc(roas)},
+        ]))
+
+    if camp is not None and not camp.empty:
+        for label, color, pat in [('PLP · Smart Targeting', '#2DB97C', 'smart'), ('PLP · Manual Targeting', '#E8A83E', 'manual')]:
+            sub = camp[_pc(camp, _PC_CAMP, 'targeting').str.contains(pat, case=False, na=False)]
+            if sub.empty: continue
+            imp  = _ps(sub, _PC_CAMP, 'impressions'); clk = _ps(sub, _PC_CAMP, 'clicks')
+            sold = _ps(sub, _PC_CAMP, 'sold')
+            sales= _ps(sub, _PC_CAMP, 'sales');       fees= _ps(sub, _PC_CAMP, 'ad_fees')
+            roas = sales / fees if fees > 0 else 0
+            ctr  = clk / imp if imp > 0 else 0
+            cvr  = sold / clk if clk > 0 else 0
+            sections.append((label, color, [
+                {'label': PT['impressions'], 'value': _fn(imp)},
+                {'label': PT['clicks'],      'value': _fn(clk)},
+                {'label': 'CTR',             'value': _fp(ctr)},
+                {'label': PT['sold'],        'value': _fn(sold)},
+                {'label': 'CVR',             'value': _fp(cvr)},
+                {'label': PT['ad_fees'],     'value': _fm(fees)},
+                {'label': PT['gmv'],         'value': _fm(sales)},
+                {'label': 'ROAS',            'value': _fr(roas), 'color': _rc(roas)},
+            ]))
+        if len([s for s in sections if 'PLP' in s[0]]) == 0:
+            imp  = _ps(camp, _PC_CAMP, 'impressions'); clk = _ps(camp, _PC_CAMP, 'clicks')
+            sold = _ps(camp, _PC_CAMP, 'sold')
+            sales= _ps(camp, _PC_CAMP, 'sales');       fees= _ps(camp, _PC_CAMP, 'ad_fees')
+            roas = sales / fees if fees > 0 else 0
+            sections.append(('PLP', '#E8A83E', [
+                {'label': PT['impressions'], 'value': _fn(imp)},
+                {'label': PT['clicks'],      'value': _fn(clk)},
+                {'label': PT['sold'],        'value': _fn(sold)},
+                {'label': PT['ad_fees'],     'value': _fm(fees)},
+                {'label': PT['gmv'],         'value': _fm(sales)},
+                {'label': 'ROAS',            'value': _fr(roas), 'color': _rc(roas)},
+            ]))
+
+    n = len(sections)
+    if n == 0: st.info(PT.get('ovr_no_data','暂无数据')); return
+    cols = st.columns(n)
+    gmv_vals = []; roas_vals = []; labels = []; colors = []
+    for col, (label, color, metrics) in zip(cols, sections):
+        with col:
+            st.markdown(_overview_card_html(label, color, metrics), unsafe_allow_html=True)
+        labels.append(label); colors.append(color)
+        for m in metrics:
+            if m['label'] == 'GMV':
+                gmv_vals.append(float(m['value'].replace('$','').replace(',','').replace('—','0') or 0))
+            if m['label'] == 'ROAS':
+                roas_vals.append(float(m['value'].replace('x','').replace('—','0') or 0))
+
+    # Bar charts
+    if n >= 2 and gmv_vals and roas_vals:
+        st.markdown('---')
+        import matplotlib.pyplot as plt
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 3.2))
+        short_labels = [l.split(' ')[0] + (' ' + l.split(' ')[1] if len(l.split(' ')) > 1 else '') for l in labels]
+        ax1.bar(short_labels, gmv_vals, color=colors, width=0.45, edgecolor='none', zorder=3)
+        ax1.set_title(PT.get('ovr_gmv_chart','GMV'), fontweight='bold', pad=8)
+        ax1.yaxis.set_major_formatter(plt.FuncFormatter(lambda x, _: f'${x/1000:.1f}K' if x >= 1000 else f'${x:.0f}'))
+        for i, v in enumerate(gmv_vals):
+            ax1.text(i, v + max(gmv_vals) * 0.01, f'${v:,.0f}', ha='center', va='bottom', fontsize=8, fontweight='bold')
+        ax1.spines[['top', 'right']].set_visible(False); ax1.set_facecolor('#fafafa')
+        ax2.bar(short_labels, roas_vals, color=colors, width=0.45, edgecolor='none', zorder=3)
+        ax2.set_title(PT.get('ovr_roas_chart','ROAS'), fontweight='bold', pad=8)
+        ax2.axhline(y=10, color='#2DB97C', linestyle='--', linewidth=1, alpha=0.6, label=PT.get('ovr_target','10x'))
+        ax2.axhline(y=5,  color='#E8A83E', linestyle='--', linewidth=1, alpha=0.6, label=PT.get('ovr_warn','5x'))
+        for i, v in enumerate(roas_vals):
+            ax2.text(i, v + max(roas_vals) * 0.01, f'{v:.1f}x', ha='center', va='bottom', fontsize=8, fontweight='bold')
+        ax2.spines[['top', 'right']].set_visible(False); ax2.set_facecolor('#fafafa')
+        ax2.legend(fontsize=8)
+        fig.patch.set_facecolor('#fafafa'); plt.tight_layout()
+        st.pyplot(fig); plt.close(fig)
+
+
+def _psam_plg(D, PT: dict = None):
+    PT = PT or _PSAM_LANG['zh']
+    plg = D['plg']
+    if plg is None or plg.empty: st.info(PT.get('no_plg','未上传 PLG 报告')); return
+    sales = _ps(plg, _PC_PLG, 'sales'); fees = _ps(plg, _PC_PLG, 'ad_fees')
+    clicks = _ps(plg, _PC_PLG, 'clicks'); sold = _ps(plg, _PC_PLG, 'sold')
+    rate = fees / sales if sales > 0 else 0; cvr = sold / clicks if clicks > 0 else 0
+    roas = sales / fees if fees > 0 else 0
+    st.markdown(_kpi_html([
+        {'label': PT['impressions'], 'value': _fn(_ps(plg, _PC_PLG, 'impressions'))},
+        {'label': PT['clicks'],      'value': _fn(clicks)},
+        {'label': PT['plg_sold'],   'value': _fn(sold)},
+        {'label': PT['organic'],    'value': _fn(_ps(plg, _PC_PLG, 'organic_sold'))},
+        {'label': PT['gmv'],        'value': _fm(sales)},
+        {'label': PT['ad_fees'],    'value': _fm(fees)},
+        {'label': PT['rate'],       'value': _fp(rate)},
+        {'label': 'ROAS',           'value': _fr(roas), 'color': _rc(roas)},
+        {'label': 'CVR',            'value': _fp(cvr)},
+    ]), unsafe_allow_html=True)
+    sold_col = _pn(plg, _PC_PLG, 'sold')
+    has_sales = plg[sold_col > 0].copy()
+    if not has_sales.empty:
+        cv = _pn(has_sales, _PC_PLG, 'avg_cps')
+        cv_valid = cv[cv > 0]
+        avg_c = float(cv_valid.mean()) if not cv_valid.empty else 0
+        hi = int((cv_valid > 10).sum()); ok = int((cv_valid <= 10).sum())
+        st.markdown(f'**💰 {PT.get("cps_analysis","CPS 分析")}**')
+        st.markdown(_kpi_html([
+            {'label': 'Listing', 'value': str(len(has_sales)), 'sub': PT.get('cps_basis','分析基础')},
+            {'label': PT['cps_avg'], 'value': _fm(avg_c), 'color': '#E56F6F' if avg_c > 10 else '#E8A83E' if avg_c > 5 else '#2DB97C'},
+            {'label': PT['cps_min'], 'value': _fm(float(cv_valid.min())) if not cv_valid.empty else '—', 'color': '#2DB97C'},
+            {'label': PT['cps_max'], 'value': _fm(float(cv_valid.max())) if not cv_valid.empty else '—', 'color': '#E56F6F' if (not cv_valid.empty and cv_valid.max() > 10) else '#0A2540'},
+            {'label': PT['cps_ok'],  'value': str(ok), 'color': '#2DB97C'},
+            {'label': PT['cps_hi'],  'value': str(hi), 'color': '#E56F6F' if hi > 0 else '#2DB97C'},
+        ]), unsafe_allow_html=True)
+
+        if not cv_valid.empty and len(cv_valid) >= 3:
+            import matplotlib.pyplot as plt
+            fig, ax = plt.subplots(figsize=(8, 2.8))
+            bins = np.arange(0, min(cv_valid.max() + 5, 60), 2)
+            clrs = ['#E56F6F' if b >= 10 else '#2DB97C' for b in bins[:-1]]
+            n_arr, edges, patches = ax.hist(cv_valid, bins=bins, edgecolor='white', linewidth=0.5)
+            for patch, clr in zip(patches, clrs): patch.set_facecolor(clr)
+            ax.axvline(x=10, color='#E56F6F', linestyle='--', linewidth=1.5, label=PT.get('cps_threshold','$10'))
+            ax.axvline(x=avg_c, color='#635BFF', linestyle=':', linewidth=1.5, label=f'{PT.get("cps_avg_label","Avg")} {_fm(avg_c)}')
+            ax.set_xlabel(PT.get('cps_dist_xlabel','CPS ($)')); ax.set_ylabel(PT.get('cps_dist_ylabel','Listings'))
+            ax.set_title(PT.get('cps_chart_title','CPS Distribution'), fontsize=10)
+            ax.spines[['top','right']].set_visible(False)
+            ax.legend(fontsize=8); fig.patch.set_facecolor('#fafafa'); plt.tight_layout()
+            st.pyplot(fig); plt.close(fig)
+
+        migrate = has_sales[_pn(has_sales, _PC_PLG, 'avg_cps') > 10].copy()
+        if not migrate.empty:
+            cps_actual = _find_col(migrate, _PC_PLG.get('avg_cps',''))
+            migrate = migrate.sort_values(by=cps_actual, ascending=False) if cps_actual else migrate
+            st.markdown(f'**🚀 {_pt(PT, "migrate_title", n=len(migrate))}**')
+            show = [_find_col(migrate, _PC_PLG[k]) for k in ('status','title','price','sold','ad_fees','avg_cps') if _find_col(migrate, _PC_PLG.get(k,''))]
+            st.dataframe(migrate[show], use_container_width=True, hide_index=True)
+
+    st.markdown(f'**{PT.get("listing_detail","Listing Detail")}**')
+    s_actual = _find_col(plg, _PC_PLG.get('sales',''))
+    srt = plg.sort_values(by=s_actual, ascending=False) if s_actual else plg
+    show = [_find_col(srt, _PC_PLG[k]) for k in ('status','title','price','impressions','clicks','sold','organic_sold','sales','ad_fees','avg_cps') if _find_col(srt, _PC_PLG.get(k,''))]
+    st.dataframe(srt[show], use_container_width=True, hide_index=True)
+
+
+def _psam_plp(D, PT: dict = None):
+    PT = PT or _PSAM_LANG['zh']
+    camp, lst = D['campaign'], D['listing']
+    if (camp is None or camp.empty) and (lst is None or lst.empty):
+        st.info(PT.get('no_plp','未上传 PLP Campaign / Listing 报告')); return
+    if camp is not None and not camp.empty:
+        st.markdown(f'**{PT.get("plp_campaign","PLP Campaign")}**')
+        show = [_PC_CAMP[k] for k in ('campaign','status','targeting','budget','max_cpc','impressions','clicks','ctr','sold','ad_fees','sales','roas','avg_cps','avg_cpc') if _PC_CAMP.get(k,'') in camp.columns]
+        st.dataframe(camp[show], use_container_width=True, hide_index=True)
+    if lst is not None and not lst.empty:
+        st.markdown(f'**{PT.get("plp_listing","PLP Listing 明细")}**')
+        s_c = _PC_LIST.get('sales','')
+        srt = lst.sort_values(by=s_c, ascending=False) if s_c in lst.columns else lst
+        show = [_PC_LIST[k] for k in ('campaign','title','status','price','impressions','clicks','ctr','sold','ad_fees','sales','roas','avg_cps') if _PC_LIST.get(k,'') in srt.columns]
+        st.dataframe(srt[show], use_container_width=True, hide_index=True)
+
+
+def _kw_type(term: str, PT: dict = None) -> str:
+    PT = PT or _PSAM_LANG['zh']
+    t = str(term).strip(); words = t.split()
+    if len(words) == 1: return PT.get('kw_core', '核心词')
+    if len(words) == 2: return PT.get('kw_category', '品类核心词')
+    return PT.get('kw_longtail', '长尾词')
+
+
+def _kw_suggest(sold, clicks, fees, roas, PT: dict = None) -> tuple:
+    PT = PT or _PSAM_LANG['zh']
+    if sold > 0 and roas >= 5: return (PT.get('sug_bid_up','加大出价'), '🟢')
+    if sold > 0 and roas >= 2: return (PT.get('sug_hold','维持出价'), '🟡')
+    if sold > 0: return (PT.get('sug_watch','观察'), '🟡')
+    if fees > 0 and clicks > 10: return (PT.get('sug_pause','建议暂停'), '🔴')
+    if fees > 0 and clicks > 0: return (PT.get('sug_reduce','降低出价'), '🟠')
+    return (PT.get('sug_watch','观察'), '⚪')
+
+
+def _psam_keywords(D, PT: dict = None):
+    PT = PT or _PSAM_LANG['zh']
+    q = D['query']
+    if q is None or q.empty: st.info(PT.get('no_query','未上传 Search Query 报告')); return
+
+    q_c   = _find_col(q, _PC_QUERY.get('query',''))
+    imp_c = _find_col(q, _PC_QUERY.get('impressions',''))
+    clk_c = _find_col(q, _PC_QUERY.get('clicks',''))
+    sld_c = _find_col(q, _PC_QUERY.get('sold',''))
+    fee_c = _find_col(q, _PC_QUERY.get('ad_fees',''))
+    sal_c = _find_col(q, _PC_QUERY.get('sales',''))
+    roas_c= _find_col(q, _PC_QUERY.get('roas',''))
+    ctr_c = _find_col(q, _PC_QUERY.get('ctr',''))
+    cpc_c = _find_col(q, _PC_QUERY.get('avg_cpc',''))
+    kw_c  = _find_col(q, _PC_QUERY.get('keyword',''))
+    camp_c= _find_col(q, _PC_QUERY.get('campaign',''))
+
+    rows = q[~q[q_c].astype(str).str.match(r'(?i)consolidated data from placements')].copy() if q_c else q.copy()
+
+    imp_n  = _pn(rows, _PC_QUERY, 'impressions')
+    clk_n  = _pn(rows, _PC_QUERY, 'clicks')
+    sld_n  = _pn(rows, _PC_QUERY, 'sold')
+    fee_n  = _pn(rows, _PC_QUERY, 'ad_fees')
+    sal_n  = _pn(rows, _PC_QUERY, 'sales')
+    roas_n = _pn(rows, _PC_QUERY, 'roas')
+
+    # ── KPI bar ─────────────────────────────────────────────────────────────────
+    total_imp = imp_n.sum(); total_clk = clk_n.sum()
+    total_sld = sld_n.sum(); total_fee = fee_n.sum()
+    total_sal = sal_n.sum()
+    total_roas = total_sal / total_fee if total_fee > 0 else 0
+    st.markdown(_kpi_html([
+        {'label': PT.get('impr_s','曝光'),   'value': _fn(total_imp)},
+        {'label': PT.get('click_s','点击'),  'value': _fn(total_clk)},
+        {'label': PT.get('sold_s','出单'),   'value': _fn(total_sld)},
+        {'label': PT.get('spend','花费'),    'value': _fm(total_fee)},
+        {'label': PT.get('revenue','销售额'),'value': _fm(total_sal)},
+        {'label': 'ROAS', 'value': _fr(total_roas), 'color': _rc(total_roas)},
+    ]), unsafe_allow_html=True)
+
+    # ── Insight box ──────────────────────────────────────────────────────────────
+    if imp_n.sum() > 0:
+        sorted_imp = imp_n.sort_values(ascending=False)
+        cum = sorted_imp.cumsum() / sorted_imp.sum()
+        n80 = int((cum < 0.8).sum()) + 1
+        waste_kws = int(((fee_n > 0) & (sld_n == 0)).sum())
+        zero_clk  = int(((imp_n > 100) & (clk_n == 0)).sum())
+        parts = [_pt(PT, 'insight_top', n=n80)]
+        if waste_kws > 0: parts.append(_pt(PT, 'insight_waste', n=waste_kws))
+        if zero_clk > 0:  parts.append(_pt(PT, 'insight_zero', n=zero_clk))
+        st.markdown(
+            f'<div style="background:#EEF2FF;border-left:4px solid #635BFF;padding:10px 14px;border-radius:6px;'
+            f'font-size:13px;color:#3730A3;margin-bottom:14px">{"　·　".join(parts)}</div>',
+            unsafe_allow_html=True
+        )
+
+    # ── Add derived columns ──────────────────────────────────────────────────────
+    rows = rows.copy()
+    if q_c: rows[PT.get('kw_type','词类型')] = rows[q_c].apply(lambda t: _kw_type(t, PT))
+    suggest_labels = []; suggest_icons = []
+    for s, c, f, r in zip(sld_n, clk_n, fee_n, roas_n):
+        lbl, ico = _kw_suggest(s, c, f, r, PT)
+        suggest_labels.append(lbl); suggest_icons.append(ico)
+    rows[PT.get('kw_action','建议')] = [f'{i} {l}' for i, l in zip(suggest_icons, suggest_labels)]
+
+    # ── Build display columns ───────────────────────────────────────────────────
+    kw_type_col = PT.get('kw_type','词类型'); kw_act_col = PT.get('kw_action','建议')
+    show_base = [c for c in [q_c, kw_type_col, kw_act_col, kw_c, camp_c, imp_c, clk_c, ctr_c, sld_c, fee_c, sal_c, roas_c, cpc_c] if c and c in rows.columns]
+
+    # ── 4 sort tabs ─────────────────────────────────────────────────────────────
+    st.markdown(f'**{_pt(PT, "kw_total", n=len(rows))}**')
+    tab_imp, tab_clk, tab_cvr, tab_fee = st.tabs([PT.get('tab_impr','曝光最高'), PT.get('tab_click','点击最多'), PT.get('tab_cvr','转化最好'), PT.get('tab_spend','花费最多')])
+
+    def _show(sort_col):
+        df_s = rows.sort_values(by=sort_col, ascending=False) if sort_col and sort_col in rows.columns else rows
+        st.dataframe(df_s[show_base].reset_index(drop=True), use_container_width=True, height=460)
+
+    with tab_imp: _show(imp_c)
+    with tab_clk: _show(clk_c)
+    with tab_cvr: _show(sld_c)
+    with tab_fee: _show(fee_c)
+
+
+def _psam_actions(D, PT: dict = None):
+    PT = PT or _PSAM_LANG['zh']
+    import matplotlib.pyplot as plt
+    plg, q, camp = D['plg'], D['query'], D['campaign']
+
+    # ── Section 1: PLP Opportunity ───────────────────────────────────────────────
+    st.markdown(f'#### {PT.get("act_plp_title","🎯 PLP 机会 Listing")}')
+    st.caption(PT.get('act_plp_caption','PLG 有成交但 CPS > $10 → 建议转 PLP 精准控价'))
+    if plg is not None and not plg.empty:
+        sold_n = _pn(plg, _PC_PLG, 'sold'); cps_n = _pn(plg, _PC_PLG, 'avg_cps')
+        opp = plg[(sold_n > 0) & (cps_n > 10)].copy()
+        if not opp.empty:
+            cps_actual = _find_col(opp, _PC_PLG.get('avg_cps',''))
+            opp = opp.sort_values(by=cps_actual, ascending=False) if cps_actual else opp
+            show = [_find_col(opp, _PC_PLG[k]) for k in ('title','price','sold','sales','ad_fees','avg_cps') if _find_col(opp, _PC_PLG.get(k,''))]
+            st.markdown(_pt(PT, 'act_plp_count', n=len(opp)))
+            st.dataframe(opp[show], use_container_width=True, hide_index=True)
+        else:
+            st.success(PT.get('act_plp_ok','PLG 运营健康 ✅'))
+    else:
+        st.info(PT.get('no_plg','未上传 PLG 报告'))
+
+    st.markdown('---')
+
+    # ── Section 2: Keyword analysis ──────────────────────────────────────────────
+    st.markdown(f'#### {PT.get("act_kw_title","🔑 搜索词关键动作")}')
+    if q is not None and not q.empty:
+        q_c   = _find_col(q, _PC_QUERY.get('query',''))
+        rows  = q[~q[q_c].astype(str).str.match(r'(?i)consolidated data from placements')].copy() if q_c else q.copy()
+        sld_n = _pn(rows, _PC_QUERY, 'sold')
+        clk_n = _pn(rows, _PC_QUERY, 'clicks')
+        imp_n = _pn(rows, _PC_QUERY, 'impressions')
+        fee_n = _pn(rows, _PC_QUERY, 'ad_fees')
+        roas_n= _pn(rows, _PC_QUERY, 'roas')
+        ctr_n = _pn(rows, _PC_QUERY, 'ctr')
+
+        converting = rows[sld_n > 0]
+        negative   = rows[(clk_n > 10) & (sld_n == 0)]
+        irrelevant = rows[(imp_n > 100) & (clk_n == 0)]
+
+        col1, col2, col3, col4 = st.columns(4)
+        col1.metric(PT.get('act_total','搜索词总数'), len(rows))
+        col2.metric(PT.get('act_converting','转化词 ✅'), len(converting))
+        col3.metric(PT.get('act_neg','否词候选 ⚠️'), len(negative), help=PT.get('act_neg_help',''))
+        col4.metric(PT.get('act_irrelevant','非相关词 🔇'), len(irrelevant), help=PT.get('act_irrel_help',''))
+
+        if q_c and len(rows) > 0:
+            type_counts = rows[q_c].apply(lambda t: _kw_type(t, PT)).value_counts()
+            fig, ax = plt.subplots(figsize=(4, 3))
+            ax.pie(type_counts.values, labels=type_counts.index, autopct='%1.0f%%',
+                   colors=['#635BFF','#2DB97C','#E8A83E','#8898AA'][:len(type_counts)],
+                   startangle=90, pctdistance=0.75)
+            ax.set_title(PT.get('kw_type','词类型'), fontsize=10, fontweight='bold')
+            fig.patch.set_facecolor('#fafafa')
+            c_pie, c_neg = st.columns([1, 2])
+            with c_pie: st.pyplot(fig); plt.close(fig)
+
+            with c_neg:
+                if not negative.empty:
+                    st.markdown(PT.get('act_neg_list','**建议加否定（点击>10 无出单）**'))
+                    neg_col = _find_col(negative, _PC_QUERY.get('query',''))
+                    fee_col = _find_col(negative, _PC_QUERY.get('ad_fees',''))
+                    neg_sorted = negative.sort_values(by=fee_col, ascending=False) if fee_col else negative
+                    neg_terms = neg_sorted[neg_col].head(20).tolist() if neg_col else []
+                    st.markdown(' '.join([f'`{t}`' for t in neg_terms]))
+
+        st.markdown(PT.get('act_expand','**📝 拓词建议**'))
+        if q_c and not converting.empty:
+            sld_col = _find_col(converting, _PC_QUERY.get('sold',''))
+            top_conv = converting.nlargest(30, sld_col) if sld_col else converting.head(30)
+            core = [t for t in top_conv[q_c].tolist() if len(str(t).split()) == 1][:10]
+            long = [t for t in top_conv[q_c].tolist() if len(str(t).split()) >= 2][:10]
+            ec, el = st.columns(2)
+            with ec:
+                st.caption(PT.get('act_core_kw','核心词（单词）'))
+                st.markdown(' '.join([f'`{t}`' for t in core]) if core else '—')
+            with el:
+                st.caption(PT.get('act_long_kw','长尾词（多词）'))
+                st.markdown(' '.join([f'`{t}`' for t in long]) if long else '—')
+    else:
+        st.info(PT.get('no_query','未上传 Search Query 报告'))
+
+    st.markdown('---')
+
+    # ── Section 3: Budget risk ───────────────────────────────────────────────────
+    st.markdown(f'#### {PT.get("act_budget_title","💰 预算风险测算")}')
+    if camp is not None and not camp.empty:
+        budget_n = _pn(camp, _PC_CAMP, 'budget'); cpc_n = _pn(camp, _PC_CAMP, 'avg_cpc')
+        camp2 = camp.copy()
+        est_clicks = (budget_n / cpc_n.replace(0, np.nan)).fillna(0).round(0)
+        est_col = PT.get('act_est_clicks','预估日点击量')
+        risk_col = PT.get('act_risk','风险等级')
+        camp2[est_col] = est_clicks.astype(int)
+        def _risk_label(b, c):
+            if c <= 0 or b <= 0: return '—'
+            ec = b / c
+            return PT.get('risk_hi','🔴 高风险') if ec < 20 else PT.get('risk_mid','🟡 中风险') if ec < 50 else PT.get('risk_ok','🟢 正常')
+        camp2[risk_col] = [_risk_label(b, c) for b, c in zip(budget_n, cpc_n)]
+
+        camp_c_col  = _find_col(camp2, _PC_CAMP.get('campaign',''))
+        budget_col  = _find_col(camp2, _PC_CAMP.get('budget',''))
+        maxcpc_col  = _find_col(camp2, _PC_CAMP.get('max_cpc',''))
+        avgcpc_col  = _find_col(camp2, _PC_CAMP.get('avg_cpc',''))
+        base = [c for c in [camp_c_col, budget_col, maxcpc_col, avgcpc_col] if c]
+        st.dataframe(camp2[base + [est_col, risk_col]], use_container_width=True, hide_index=True)
+
+        if camp_c_col and len(camp2) > 1:
+            names = camp2[camp_c_col].astype(str).str[:20].tolist()
+            ec_vals = est_clicks.tolist()
+            bar_colors = ['#E56F6F' if v < 20 else '#E8A83E' if v < 50 else '#2DB97C' for v in ec_vals]
+            fig2, ax2 = plt.subplots(figsize=(8, max(2.5, len(names) * 0.35)))
+            ax2.barh(names, ec_vals, color=bar_colors, edgecolor='none')
+            ax2.axvline(x=20, color='#E56F6F', linestyle='--', linewidth=1, label=PT.get('risk_hi','🔴 High'))
+            ax2.axvline(x=50, color='#E8A83E', linestyle='--', linewidth=1, label=PT.get('risk_mid','🟡 Mid'))
+            ax2.set_xlabel(PT.get('act_est_clicks','预估日点击量')); ax2.set_title(PT.get('budget_chart_title','Budget Risk'), fontsize=10, fontweight='bold')
+            ax2.spines[['top','right']].set_visible(False); ax2.legend(fontsize=8)
+            fig2.patch.set_facecolor('#fafafa'); plt.tight_layout()
+            st.pyplot(fig2); plt.close(fig2)
+    else:
+        st.info(PT.get('no_camp','未上传 PLP Campaign 报告'))
+
+
+def _render_psam_section(key_suffix: str = '', lang: str = 'zh'):
+    PT = _PSAM_LANG.get(lang, _PSAM_LANG['zh'])
+    st.markdown('---')
+    st.subheader(f'📊 {PT.get("section_title","广告数据分析")}')
+    st.caption(PT.get('upload_caption',''))
+    uploaded = st.file_uploader(
+        PT.get('upload_label','上传报告文件'), type=['xlsx', 'csv'],
+        accept_multiple_files=True, key=f'psam_upload_{key_suffix}',
+    )
+    if not uploaded: return
+    D = {'plg': None, 'campaign': None, 'listing': None, 'query': None}
+    all_debug_cols = []
+    for f in uploaded:
+        d = _parse_psam(f.getvalue(), f.name)
+        debug = d.pop('_debug_cols', [])
+        all_debug_cols.extend(debug)
+        for k, v in d.items():
+            if v is not None and D[k] is None: D[k] = v
+    if all(v is None for v in D.values()):
+        st.error(PT.get('no_data','无法识别任何报告类型'))
+        if all_debug_cols:
+            with st.expander(PT.get('debug_title','🔍 调试：读取到的列名')):
+                st.write(all_debug_cols)
+        return
+    _nm = {'plg': 'PLG', 'campaign': 'PLP Campaign', 'listing': 'PLP Listing', 'query': 'Search Query'}
+    found = [_nm[k] for k, v in D.items() if v is not None]
+    missing = [_nm[k] for k, v in D.items() if v is None]
+    msg = f'✅ {PT.get("detected","已识别")}：{" · ".join(found)}'
+    if missing: msg += f'　　⚪ {PT.get("missing","缺少")}：{" · ".join(missing)}'
+    st.success(msg)
+    t1, t2, t3, t4, t5 = st.tabs(['📈 Overview', '📦 PLG', '🎯 PLP', '🔍 Search Terms', PT.get('tab_actions','✅ 行动清单')])
+    with t1: _psam_overview(D, PT)
+    with t2: _psam_plg(D, PT)
+    with t3: _psam_plp(D, PT)
+    with t4: _psam_keywords(D, PT)
+    with t5: _psam_actions(D, PT)
+
+
 # ── Streamlit UI ──────────────────────────────────────────────────────────────
 
 LANG_OPTIONS = {'🇨🇳 中文': 'zh', '🇺🇸 English': 'en', '🇮🇳 हिंदी': 'hi', '🇯🇵 日本語': 'ja', '🇰🇷 한국어': 'ko'}
@@ -1538,6 +2342,12 @@ TRANSLATIONS = {
         'alloc_title': '广告投入占比建议',
         'alloc_footnote': '* PLP手动：精准控ROAS，适合高单价高利润 &nbsp;·&nbsp; PLP自动：Smart Targeting免维词，运营省力 &nbsp;·&nbsp; PLG：按出单付费（CPS），零日预算压力 &nbsp;·&nbsp; OA：引入谷歌/Meta站外流量，已向全体卖家开放',
         'checklist_title': '📋 落地行动清单 — 第一个月怎么做',
+        'stage_section_title': '广告阶段选择',
+        'stage_caption': '根据你目前的运营情况，选择所处阶段，查看对应的广告策略建议',
+        'stage1_name': '🚫 完全不做广告', 'stage1_desc': '观望期，暂不投入广告预算',
+        'stage2_name': '📦 只做 PLG',    'stage2_desc': '按出单付费（CPS），零风险测市场',
+        'stage3_name': '🚀 PLG + PLP',   'stage3_desc': '组合投放，主动获取关键词流量',
+        'stage_wip': '方案内容建设中，敬请期待。',
         'name_map': {},
     },
     'en': {
@@ -1655,6 +2465,12 @@ TRANSLATIONS = {
         'alloc_title': 'Budget Allocation Guide',
         'alloc_footnote': '* PLP Manual: precise ROAS control, best for high-ASP high-margin &nbsp;·&nbsp; PLP Auto: Smart Targeting, no keyword maintenance &nbsp;·&nbsp; PLG: pay-per-sale (CPS), zero daily budget risk &nbsp;·&nbsp; OA: Google/Meta offsite traffic, open to all sellers',
         'checklist_title': '📋 Action Checklist — First Month',
+        'stage_section_title': 'Ad Stage Selection',
+        'stage_caption': 'Select your current stage to view the recommended ad strategy',
+        'stage1_name': '🚫 No Ads',     'stage1_desc': 'Wait and see — no ad spend yet',
+        'stage2_name': '📦 PLG Only',   'stage2_desc': 'Pay-per-sale (CPS), zero-risk market test',
+        'stage3_name': '🚀 PLG + PLP',  'stage3_desc': 'Combined campaigns, actively capture keyword traffic',
+        'stage_wip': 'Content coming soon.',
         'name_map': {'PLP手动': 'PLP Manual', 'PLP自动': 'PLP Auto'},
         'alloc_descs': {
             '右上': {
@@ -1824,6 +2640,12 @@ TRANSLATIONS = {
         'alloc_title': 'विज्ञापन बजट आवंटन सुझाव',
         'alloc_footnote': '* PLP मैनुअल: ROAS नियंत्रण, उच्च ASP के लिए &nbsp;·&nbsp; PLP ऑटो: Smart Targeting, कोई कीवर्ड रखरखाव नहीं &nbsp;·&nbsp; PLG: प्रति बिक्री भुगतान (CPS) &nbsp;·&nbsp; OA: Google/Meta ऑफसाइट ट्रैफ़िक, सभी विक्रेताओं के लिए',
         'checklist_title': '📋 कार्य चेकलिस्ट — पहला महीना',
+        'stage_section_title': 'विज्ञापन चरण चयन',
+        'stage_caption': 'अपनी वर्तमान स्थिति के अनुसार चरण चुनें और अनुशंसित रणनीति देखें',
+        'stage1_name': '🚫 कोई विज्ञापन नहीं', 'stage1_desc': 'प्रतीक्षा करें — अभी कोई विज्ञापन खर्च नहीं',
+        'stage2_name': '📦 केवल PLG',           'stage2_desc': 'प्रति बिक्री भुगतान (CPS), जोखिम-मुक्त परीक्षण',
+        'stage3_name': '🚀 PLG + PLP',           'stage3_desc': 'संयुक्त अभियान, कीवर्ड ट्रैफ़िक सक्रिय रूप से प्राप्त करें',
+        'stage_wip': 'सामग्री जल्द आएगी।',
         'name_map': {'PLP手动': 'PLP मैनुअल', 'PLP自动': 'PLP ऑटो'},
         'alloc_descs': {
             '右上': {
@@ -1993,10 +2815,10 @@ if st.session_state.get('cached_sid'):
         st.session_state.pop('cached_store', None)
         st.session_state.pop('cached_kw_candidates', None)
 
-# Nothing cached yet and no new search → show report section then stop
+# Nothing cached yet and no new search → show PSAM report analysis then stop
 if 'cached_sid' not in st.session_state:
     st.markdown('---')
-    _render_report_section(T, key_suffix='main')
+    _render_psam_section(key_suffix='main', lang=LANG_OPTIONS[st.session_state.lang_label])
     st.stop()
 
 seller_id = st.session_state['cached_sid']
@@ -2021,228 +2843,204 @@ qinfo = QUADRANT_INFO[quadrant]
 
 st.markdown("---")
 
-# ── Row 1: Chart + Summary ──
-col_chart, col_rec = st.columns([3, 2])
+# ── Store Overview ──
+st.subheader(T['store_overview'])
+_ov1, _ov2, _ov3 = st.columns(3)
+_ov1.metric(T['asp_label'], f"{_site_info['currency']}{store['asp_median']:.0f}")
+_total = store.get('total_listing_count', '')
+_total_valid = _total if (_total and _total.strip('0+,') != '') else ''
+_ov2.metric(T['listing_count'], _total_valid if _total_valid else store['listing_count'])
+_ov3.metric(T['vertical_score'], f"{store['vertical_score']}/10")
+st.markdown(f"{T['main_category']}{store['category']}")
+_ds_raw = store['data_source']
+_ds_map = {'已售出 + 当前在售': T['ds_sold_current'], '无数据': T['ds_no_data']}
+st.caption(f"{T['data_source']}{_ds_map.get(_ds_raw, _ds_raw)}")
 
-with col_chart:
-    fig = render_quadrant_chart(store, T)
-    st.pyplot(fig)
-    plt.close(fig)
-    _img_urls = store.get('image_urls', [])
-    if _img_urls:
-        st.caption(f"📦 {store['seller_id']} 店铺商品")
-        _ic = st.columns(len(_img_urls))
-        for _i, _url in enumerate(_img_urls):
-            with _ic[_i]:
-                st.image(_url, use_container_width=True)
+_img_urls = store.get('image_urls', [])
+if _img_urls:
+    _ic = st.columns(len(_img_urls))
+    for _i, _url in enumerate(_img_urls):
+        with _ic[_i]:
+            st.image(_url, use_container_width=True)
 
-with col_rec:
-    st.subheader(T['store_overview'])
-    m1, m2, m3 = st.columns(3)
-    m1.metric(T['asp_label'], f"{_site_info['currency']}{store['asp_median']:.0f}")
-    _total = store.get('total_listing_count', '')
-    _total_valid = _total if (_total and _total.strip('0+,') != '') else ''
-    m2.metric(T['listing_count'], _total_valid if _total_valid else store['listing_count'])
-    m3.metric(T['vertical_score'], f"{store['vertical_score']}/10")
+st.markdown("---")
 
-    st.markdown(f"{T['main_category']}{store['category']}")
-    _qlabel = T['quadrant_labels'].get(quadrant, quadrant)
-    st.markdown(f"{T['quadrant_label']}{_qlabel}")
-    _ds_raw = store['data_source']
-    _ds_map = {'已售出 + 当前在售': T['ds_sold_current'], '无数据': T['ds_no_data']}
-    _ds = _ds_map.get(_ds_raw, _ds_raw)
-    st.caption(f"{T['data_source']}{_ds}")
+# ── Stage Selector ──
+st.subheader(T.get('stage_section_title', '广告阶段选择'))
+st.caption(T.get('stage_caption', '根据你目前的运营情况，选择所处阶段，查看对应的广告策略建议'))
 
-    st.subheader(T['rec_combo'])
-    st.success(f"**{qinfo['strategy']}**")
-    _reason = T['quadrant_reasons'].get(quadrant, qinfo['reason'])
-    st.caption(_reason)
+_STAGES = [
+    ('stage1', T.get('stage1_name', '🚫 完全不做广告'), T.get('stage1_desc', '观望期，暂不投入广告预算')),
+    ('stage2', T.get('stage2_name', '📦 只做 PLG'),    T.get('stage2_desc', '按出单付费（CPS），零风险测市场')),
+    ('stage3', T.get('stage3_name', '🚀 PLG + PLP'),   T.get('stage3_desc', '组合投放，主动获取关键词流量')),
+]
 
-    # ── Budget allocation insight (uses st.markdown for full responsiveness) ──
-    _alloc = QUADRANT_ALLOCATION[quadrant]
-    _name_map = T.get('name_map', {})
-    _alloc_descs = T.get('alloc_descs', {}).get(quadrant, {})
-    _bar_segs = ''.join(
-        f'<div style="width:{pct}%;background:{color};display:flex;align-items:center;'
-        f'justify-content:center;color:#fff;font-size:0.75em;font-weight:700;'
-        f'white-space:nowrap;overflow:hidden;padding:0 4px;">'
-        f'{_name_map.get(name, name)} {pct}%</div>'
-        for name, pct, color, _ in _alloc
-    )
-    _bullets = ''.join(
-        f'<div style="display:flex;align-items:flex-start;gap:10px;padding:6px 0;'
-        f'border-bottom:1px solid rgba(255,255,255,0.06);">'
-        f'<div style="width:9px;height:9px;border-radius:50%;background:{color};'
-        f'flex-shrink:0;margin-top:4px;"></div>'
-        f'<div style="line-height:1.5;">'
-        f'<span style="color:{color};font-weight:700;">{_name_map.get(name, name)}</span>'
-        f'<span style="color:#374151;font-weight:600;"> · {pct}%</span>'
-        f'<span style="color:#6b7280;font-size:0.9em;margin-left:8px;">{_alloc_descs.get(name, desc)}</span>'
-        f'</div>'
-        f'</div>'
-        for name, pct, color, desc in _alloc
-    )
+if 'ad_stage' not in st.session_state:
+    st.session_state['ad_stage'] = None
+
+_stage_cols = st.columns(3)
+for _si, (_skey, _sname, _sdesc) in enumerate(_STAGES):
+    with _stage_cols[_si]:
+        _is_sel = st.session_state.get('ad_stage') == _skey
+        if st.button(
+            _sname,
+            key=f'stage_btn_{_skey}',
+            use_container_width=True,
+            type='primary' if _is_sel else 'secondary',
+        ):
+            st.session_state['ad_stage'] = _skey
+            st.rerun()
+        st.caption(_sdesc)
+
+_STAGE_CONTENT_LANG = {
+    'zh': {
+        'stage1': {
+            'goal': '投放目标：建立 PLG 广告覆盖，积累基础广告投放经验。',
+            'points': [
+                ('全量广告覆盖', '利用 PLG 按成交收费的特点，建议将所有符合广告投放条件的在线刊登纳入广告活动，充分拓展广告曝光及成交机会。'),
+                ('广告成本测算', '根据可接受的单笔广告费用，测算合理的广告费率上限，为初始投放提供参考。'),
+                ('初始费率设置', '固定费率能确保支出固定，动态费率会自动更新为每日推荐费率，无需更改即可保持竞争力。'),
+                ('持续广告覆盖', '对于频繁上架新刊登的卖家，可使用基于规则的刊登选择功能，将符合规则的新增刊登自动纳入广告活动，减少日常广告维护工作。'),
+                ('广告效果追踪', '定期查看广告曝光量、点击量、广告销售额及广告费用，积累投放数据，为后续费率优化提供依据。'),
+            ],
+        },
+        'stage2': {
+            'goal': '投放目标：优化现有 PLG 广告表现，通过 PLP 进一步拓展广告曝光及成交机会。',
+            'points': [
+                ('PLG 覆盖优化', '定期检查广告覆盖率，及时将尚未参与广告投放且符合条件的刊登纳入广告活动。'),
+                ('PLG 费率优化', '结合历史广告表现及平台建议费率，对曝光不足但转化表现良好的刊登，可尝试适当提高费率；对广告成本偏高的刊登，可评估降低费率，并观察调整后的广告表现。'),
+                ('PLP 广告选品', '优先选择历史转化表现良好、流量仍有拓展空间的刊登，以及有重点推广需求的刊登，开启 PLP Smart Targeting 广告活动。'),
+                ('PLP 预算设置', '结合平台建议预算、投放刊登数量及可接受的测试成本，设置合理的日预算，避免过多刊登共用较低的预算。'),
+                ('PLP 初始竞价设置', '投放初期建议暂不设置 Max CPC，定期关注实际 CPC、广告转化率及 ROAS，待积累充分的广告数据后，再评估设置 Max CPC。'),
+            ],
+        },
+        'stage3': {
+            'goal': '投放目标：优化广告组合及预算分配，探索整体广告投入产出效率的提升空间。',
+            'points': [
+                ('组合投放评估', '对比同一刊登在 PLG 与 PLP 中的广告表现，综合评估广告销售额、广告费用及 ROAS，关注组合投放下可能产生的广告费用叠加。'),
+                ('广告策略取舍', '根据不同刊登的广告表现及推广目标，评估单独投放 PLG、单独投放 PLP 或继续组合投放的合理性，并持续观察调整后的广告表现及整体销售变化。'),
+                ('PLG 费率优化', '结合历史广告表现及平台建议费率，实施差异化费率管理。对于已有较丰富投放经验的卖家，可尝试使用设置费率上限的动态费率。'),
+                ('PLP 竞价优化', '对已设置 Max CPC 且流量不足的广告活动，可评估适当提高或取消竞价上限；对点击成本持续偏高且 ROAS 未达到预期的广告活动，可结合历史 CPC 及转化表现，评估设置或调整 Max CPC 的必要性。'),
+                ('PLP 预算分配', '对 ROAS 达到预期且频繁耗尽预算的广告活动，可尝试逐步提高目标日预算；对积累充分数据后仍未达到预期的广告活动，可评估减少预算或暂停投放，将预算向表现较好的广告活动倾斜。'),
+            ],
+        },
+    },
+    'en': {
+        'stage1': {
+            'goal': 'Goal: Build PLG ad coverage and accumulate foundational advertising experience.',
+            'points': [
+                ('Full Listing Coverage', 'Leveraging PLG\'s pay-per-sale model, enroll all eligible active listings into an ad campaign to maximize impressions and sales opportunities.'),
+                ('Ad Cost Estimation', 'Based on your acceptable cost per sale, calculate a reasonable ad rate cap as a reference for initial setup.'),
+                ('Initial Rate Setting', 'A fixed rate ensures predictable spend; a dynamic rate auto-updates to the daily recommended rate, keeping you competitive without manual changes.'),
+                ('Ongoing Ad Coverage', 'For sellers who frequently add new listings, use rule-based listing selection to automatically enroll qualifying new items, reducing daily ad maintenance.'),
+                ('Performance Tracking', 'Regularly review impressions, clicks, ad sales, and ad fees to build a data foundation for future rate optimization.'),
+            ],
+        },
+        'stage2': {
+            'goal': 'Goal: Optimize existing PLG performance and expand ad reach through PLP.',
+            'points': [
+                ('PLG Coverage Review', 'Regularly check ad coverage and promptly enroll eligible listings not yet participating in advertising.'),
+                ('PLG Rate Optimization', 'Based on historical performance and platform-suggested rates, consider raising the rate for low-impression but high-converting listings; evaluate lowering the rate for high-cost listings and monitor results.'),
+                ('PLP Listing Selection', 'Prioritize listings with strong historical conversion, untapped traffic potential, or key promotional needs to launch PLP Smart Targeting campaigns.'),
+                ('PLP Budget Setting', 'Set a reasonable daily budget based on platform recommendations, number of enrolled listings, and acceptable test spend — avoid spreading too many listings across a low budget.'),
+                ('PLP Initial Bid Setting', 'Avoid setting a Max CPC initially. Regularly monitor actual CPC, conversion rate, and ROAS; evaluate setting a Max CPC only after sufficient data is accumulated.'),
+            ],
+        },
+        'stage3': {
+            'goal': 'Goal: Optimize the ad mix and budget allocation to improve overall return on ad spend.',
+            'points': [
+                ('Combined Performance Review', 'Compare the same listing\'s performance across PLG and PLP — evaluate ad sales, fees, and ROAS, and watch for potential ad fee overlap in combined placements.'),
+                ('Strategy Trade-off', 'Based on each listing\'s performance and promotion goals, evaluate whether PLG-only, PLP-only, or combined placement makes the most sense; monitor overall sales changes after adjustment.'),
+                ('PLG Rate Optimization', 'Apply differentiated rate management based on historical performance. Experienced sellers may consider dynamic rates with an upper rate cap.'),
+                ('PLP Bid Optimization', 'For campaigns with a Max CPC set but insufficient traffic, consider raising or removing the bid cap; for high-CPC, below-target-ROAS campaigns, evaluate adjusting Max CPC based on historical data.'),
+                ('PLP Budget Allocation', 'Gradually increase daily budget for campaigns meeting ROAS targets that frequently exhaust their budget; reduce or pause underperformers and redirect spend toward better-performing campaigns.'),
+            ],
+        },
+    },
+    'hi': {
+        'stage1': {
+            'goal': 'लक्ष्य: PLG विज्ञापन कवरेज स्थापित करें और बुनियादी विज्ञापन अनुभव अर्जित करें।',
+            'points': [
+                ('पूर्ण लिस्टिंग कवरेज', 'PLG के प्रति-बिक्री भुगतान मॉडल का लाभ उठाकर सभी पात्र लिस्टिंग को विज्ञापन अभियान में शामिल करें — अधिकतम इंप्रेशन और बिक्री के अवसर पाएं।'),
+                ('विज्ञापन लागत आकलन', 'स्वीकार्य प्रति-बिक्री लागत के आधार पर उचित विज्ञापन दर सीमा की गणना करें।'),
+                ('प्रारंभिक दर सेटिंग', 'निश्चित दर स्थिर खर्च सुनिश्चित करती है; गतिशील दर स्वतः दैनिक अनुशंसित दर पर अपडेट होती है — बिना बदलाव के प्रतिस्पर्धी बने रहें।'),
+                ('निरंतर विज्ञापन कवरेज', 'बार-बार नई लिस्टिंग जोड़ने वाले विक्रेता नियम-आधारित स्वचालन का उपयोग करके योग्य लिस्टिंग को अभियान में स्वतः शामिल कर सकते हैं।'),
+                ('प्रदर्शन ट्रैकिंग', 'इंप्रेशन, क्लिक, विज्ञापन बिक्री और विज्ञापन शुल्क नियमित रूप से जांचें और भविष्य की दर अनुकूलन के लिए डेटा संचित करें।'),
+            ],
+        },
+        'stage2': {
+            'goal': 'लक्ष्य: मौजूदा PLG प्रदर्शन को बेहतर बनाएं और PLP के ज़रिए विज्ञापन कवरेज बढ़ाएं।',
+            'points': [
+                ('PLG कवरेज समीक्षा', 'विज्ञापन कवरेज नियमित रूप से जांचें और सभी योग्य लिस्टिंग को समय पर अभियान में शामिल करें।'),
+                ('PLG दर अनुकूलन', 'ऐतिहासिक प्रदर्शन के आधार पर कम इंप्रेशन वाली अच्छी लिस्टिंग की दर बढ़ाएं; उच्च लागत वाली लिस्टिंग की दर घटाएं और परिणाम देखें।'),
+                ('PLP लिस्टिंग चयन', 'अच्छे रूपांतरण और विस्तार की गुंजाइश वाली लिस्टिंग के लिए PLP Smart Targeting अभियान शुरू करें।'),
+                ('PLP बजट सेटिंग', 'लिस्टिंग संख्या और परीक्षण लागत के आधार पर उचित दैनिक बजट निर्धारित करें — कम बजट में बहुत अधिक लिस्टिंग न डालें।'),
+                ('PLP प्रारंभिक बोली सेटिंग', 'शुरुआत में Max CPC न लगाएं; CPC, रूपांतरण दर और ROAS नियमित देखें — पर्याप्त डेटा के बाद ही Max CPC का मूल्यांकन करें।'),
+            ],
+        },
+        'stage3': {
+            'goal': 'लक्ष्य: विज्ञापन संयोजन और बजट आवंटन को अनुकूलित करें और समग्र ROAS सुधारें।',
+            'points': [
+                ('संयुक्त प्रदर्शन समीक्षा', 'PLG और PLP में एक ही लिस्टिंग का प्रदर्शन तुलना करें — बिक्री, शुल्क और ROAS का मूल्यांकन करें और लागत दोहराव पर ध्यान दें।'),
+                ('रणनीति चयन', 'लिस्टिंग प्रदर्शन और प्रमोशन लक्ष्य के आधार पर PLG-मात्र, PLP-मात्र या संयुक्त निवेश की उचितता का मूल्यांकन करें।'),
+                ('PLG दर अनुकूलन', 'ऐतिहासिक प्रदर्शन के आधार पर विभेदित दर प्रबंधन लागू करें; अनुभवी विक्रेता दर की ऊपरी सीमा के साथ गतिशील दर आजमाएं।'),
+                ('PLP बोली अनुकूलन', 'कम ट्रैफिक वाले Max CPC अभियानों में बोली बढ़ाएं या हटाएं; लगातार उच्च CPC और कम ROAS वाले अभियानों में Max CPC समायोजित करें।'),
+                ('PLP बजट आवंटन', 'अच्छे ROAS और बजट खत्म होने वाले अभियानों का बजट बढ़ाएं; अंडरपरफॉर्मिंग अभियान रोकें और बजट बेहतर की ओर मोड़ें।'),
+            ],
+        },
+    },
+}
+_STAGE_CONTENT_LANG['ja'] = _STAGE_CONTENT_LANG['en']
+_STAGE_CONTENT_LANG['ko'] = _STAGE_CONTENT_LANG['en']
+
+_STAGE_COLORS = {'stage1': '#8898AA', 'stage2': '#635BFF', 'stage3': '#2DB97C'}
+
+def _render_stage_content(stage_key: str, lang: str = 'zh'):
+    sc_lang = _STAGE_CONTENT_LANG.get(lang, _STAGE_CONTENT_LANG['zh'])
+    sc = sc_lang.get(stage_key, {})
+    if not sc:
+        return
+    color = _STAGE_COLORS.get(stage_key, '#635BFF')
+    bg = {'#8898AA': '#F4F6F8', '#635BFF': '#F0EFFF', '#2DB97C': '#E8F8F1'}[color]
+    # Goal banner
     st.markdown(
-        f'<div style="margin:8px 0 4px 0;">'
-        f'<div style="color:#6b7280;font-size:0.75em;font-weight:600;margin-bottom:8px;letter-spacing:.5px;text-transform:uppercase;">{T.get("alloc_title", "广告投入占比建议")}</div>'
-        f'<div style="display:flex;height:26px;border-radius:5px;overflow:hidden;margin-bottom:12px;gap:2px;">{_bar_segs}</div>'
-        f'{_bullets}'
-        f'<div style="margin-top:10px;color:#4b5563;font-size:0.75em;line-height:1.6;">'
-        f'{T.get("alloc_footnote", "* PLP手动：精准控ROAS，适合高单价高利润 &nbsp;·&nbsp; PLP自动：Smart Targeting免维词，运营省力 &nbsp;·&nbsp; PLG：按出单付费（CPS），零日预算压力 &nbsp;·&nbsp; OA：引入谷歌/Meta站外流量，已向全体卖家开放")}'
-        f'</div></div>',
-        unsafe_allow_html=True
+        f'<div style="background:{bg};border-left:4px solid {color};border-radius:0 8px 8px 0;'
+        f'padding:12px 18px;margin-bottom:16px;font-size:14px;font-weight:600;color:#0A2540">'
+        f'{sc["goal"]}</div>',
+        unsafe_allow_html=True,
     )
-
-    # ── Action checklist ──
-    with st.expander(T.get('checklist_title', '📋 落地行动清单 — 第一个月怎么做'), expanded=False):
-        _steps = T.get('checklist_steps', {}).get(quadrant, QUADRANT_CHECKLIST[quadrant])
-        for _i, (_title, _detail) in enumerate(_steps, 1):
-            st.markdown(
-                f'<div style="display:flex;gap:12px;padding:10px 0;'
-                f'border-bottom:1px solid #e5e7eb;">'
-                f'<div style="min-width:24px;height:24px;border-radius:50%;'
-                f'background:{QUADRANT_COLOR[quadrant]};color:#fff;font-size:0.8em;font-weight:700;'
-                f'display:flex;align-items:center;justify-content:center;flex-shrink:0;">{_i}</div>'
-                f'<div><div style="font-weight:600;color:#111827;font-size:0.95em;">{_title}</div>'
-                f'<div style="color:#6b7280;font-size:0.85em;margin-top:2px;">{_detail}</div>'
-                f'</div></div>',
-                unsafe_allow_html=True
-            )
-
-# ── Row 2: PLP Keywords ──
-st.markdown("---")
-st.subheader(T['kw_section'])
-
-# Quadrant-gated display:
-# 左下 (低ASP + 非垂直 铺货) → Smart Targeting only, no keywords needed
-# 左上 (高ASP + 非垂直 铺货) → keywords shown, but with high-value targeting note
-# 右上 / 右下 (垂直) → normal keyword analysis
-if quadrant == '左下':
-    st.warning(T['kw_no_kw_msg'])
-else:
-    if quadrant == '左上':
-        _note = T['kw_highval_note'].replace('${asp}', f"{store['asp_median']:.0f}")
-        st.info(_note)
-
-    st.caption(T['kw_caption'])
-
-    # Fetch & cache raw keyword candidates (slow: HTTP requests)
-    # Validate cache format — must be (dict, set); clear if stale/old format
-    _cached = st.session_state.get('cached_kw_candidates')
-    if not (isinstance(_cached, tuple) and len(_cached) == 2
-            and isinstance(_cached[0], dict) and isinstance(_cached[1], set)):
-        st.session_state.pop('cached_kw_candidates', None)
-
-    if 'cached_kw_candidates' not in st.session_state:
-        with st.spinner(T['spinner_kw']):
-            _titles = store.get('titles', [])
-            _seeds = extract_seeds_from_titles(_titles, store['category'])
-            _autosug = 'autosug.' + _site_info['domain'].replace('www.', '')
-            st.session_state['cached_kw_candidates'] = _fetch_kw_candidates(_seeds, _titles, _autosug)
-
-    # Build df with current language (fast, no network)
-    _candidates, _synonym_kws = st.session_state['cached_kw_candidates']
-    kw_df = _build_kw_df(
-        _candidates,
-        store['category'], store['asp_median'], seller_id,
-        store.get('titles', []), T, _synonym_kws,
-    )
-
-    import streamlit.components.v1 as _components
-
-    _ck  = T['col_keyword']
-    _cc  = T['col_category']
-    _cm  = T['col_match']
-    _cs  = T['col_source']
-    _cn  = T['col_count']
-    _cno = T['col_note']
-
-    _rows_html = ''
-    for _, _row in kw_df.iterrows():
-        _kw    = str(_row[_ck])
-        _match = str(_row[_cm])
-        _mc    = {'Exact': '#FFD700', 'Broad': '#FF9966'}.get(_match, '#7EC8E3')
-        _is_kw = not _kw.startswith('[')
-        _td_kw = (
-            f'<td class="cp" onclick="cpKw(this)" title="点击复制">{_kw}</td>'
-            if _is_kw else f'<td style="color:#9ca3af">{_kw}</td>'
+    # Points — vertical list, screenshot style
+    rows_html = ''
+    for i, (title, desc) in enumerate(sc['points'], 1):
+        border = '' if i == len(sc['points']) else 'border-bottom:1px solid #F0F4F8;'
+        rows_html += (
+            f'<div style="display:flex;align-items:flex-start;gap:16px;padding:18px 20px;{border}">'
+            f'<div style="background:#E8A83E;color:#fff;font-size:13px;font-weight:800;border-radius:50%;'
+            f'min-width:32px;height:32px;display:flex;align-items:center;justify-content:center;margin-top:1px">'
+            f'{i}</div>'
+            f'<div>'
+            f'<div style="font-size:15px;font-weight:700;color:#0A2540;margin-bottom:5px">{title}</div>'
+            f'<div style="font-size:13px;color:#425466;line-height:1.7">{desc}</div>'
+            f'</div>'
+            f'</div>'
         )
-        _rows_html += (
-            f'<tr>{_td_kw}'
-            f'<td>{_row[_cc]}</td>'
-            f'<td style="color:{_mc};font-weight:600">{_match}</td>'
-            f'<td>{_row[_cs]}</td>'
-            f'<td style="text-align:center">{_row[_cn]}</td>'
-            f'<td style="color:#6b7280;font-size:12px">{_row[_cno]}</td></tr>'
-        )
-
-    _kw_html = f"""<style>
-*{{box-sizing:border-box;margin:0;padding:0}}
-body{{background:transparent}}
-.kwt{{width:100%;border-collapse:collapse;font-size:13px;color:#111827;font-family:sans-serif}}
-.kwt th{{background:#f3f4f6;padding:9px 10px;text-align:left;color:#374151;font-weight:600;border-bottom:2px solid #e5e7eb;white-space:nowrap}}
-.kwt td{{padding:8px 10px;border-bottom:1px solid #e5e7eb;vertical-align:top}}
-.kwt tr:hover td{{background:#f9fafb}}
-.cp{{cursor:pointer;color:#0064D2}}
-.cp:hover{{color:#0050a8;text-decoration:underline dotted;text-underline-offset:3px}}
-.cp.ok{{color:#16a34a!important}}
-#toast{{position:fixed;bottom:18px;right:18px;background:#16a34a;color:#fff;
-        padding:6px 14px;border-radius:6px;font-size:12px;
-        opacity:0;transition:opacity .2s;z-index:9999;pointer-events:none}}
-#toast.show{{opacity:1}}
-</style>
-<div id="toast"></div>
-<table class="kwt">
-<thead><tr>
-<th>{_ck}</th><th>{_cc}</th><th>{_cm}</th>
-<th>{_cs}</th><th>{_cn}</th><th>{_cno}</th>
-</tr></thead>
-<tbody>{_rows_html}</tbody>
-</table>
-<script>
-function cpKw(el){{
-  var t=el.innerText.trim();
-  var done=function(){{
-    el.classList.add('ok');
-    var d=document.getElementById('toast');
-    d.innerText='✓ 已复制: '+t;
-    d.classList.add('show');
-    setTimeout(function(){{d.classList.remove('show');el.classList.remove('ok')}},1400);
-  }};
-  if(navigator.clipboard){{
-    navigator.clipboard.writeText(t).then(done).catch(function(){{fallback(t,done)}});
-  }}else{{fallback(t,done);}}
-}}
-function fallback(t,cb){{
-  var ta=document.createElement('textarea');
-  ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
-  document.body.appendChild(ta);ta.select();
-  document.execCommand('copy');document.body.removeChild(ta);cb();
-}}
-</script>"""
-
-    _tbl_height = min(50 + len(kw_df) * 42, 600)
-    _components.html(_kw_html, height=_tbl_height, scrolling=False)
-
-    _csv_bytes = kw_df.to_csv(index=False).encode('utf-8-sig')
-    st.download_button(
-        '⬇ 下载关键词 CSV',
-        _csv_bytes,
-        file_name=f'{seller_id}_keywords.csv',
-        mime='text/csv',
+    st.markdown(
+        f'<div style="background:#fff;border:1px solid #E3E8EF;border-radius:12px;overflow:hidden;'
+        f'box-shadow:0 1px 4px rgba(10,37,64,.06)">{rows_html}</div>',
+        unsafe_allow_html=True,
     )
 
-# ── Row 3: PLG Groups ──
-st.markdown("---")
-st.subheader(T['plg_section'])
-st.caption(T['plg_caption'])
+# ── Stage Content ──
+_cur_stage = st.session_state.get('ad_stage')
+if _cur_stage:
+    st.markdown("---")
+    _stage_titles = {
+        'stage1': T.get('stage1_name', '🚫 完全不做广告'),
+        'stage2': T.get('stage2_name', '📦 只做 PLG'),
+        'stage3': T.get('stage3_name', '🚀 PLG + PLP'),
+    }
+    st.subheader(_stage_titles[_cur_stage])
+    _render_stage_content(_cur_stage, lang=LANG_OPTIONS[st.session_state.lang_label])
 
-plg_df = get_plg_groups(store['prices'], seller_id, T=T, currency=_site_info['currency'])
-if not plg_df.empty:
-    st.dataframe(plg_df, use_container_width=True)
-else:
-    st.info(T['plg_no_data'])
-
-# ── Row 4: Report Analysis ──
-st.markdown('---')
-_render_report_section(T, key_suffix='results')
+# ── Row 4: PSAM Report Analysis ──
+_render_psam_section(key_suffix='results', lang=LANG_OPTIONS[st.session_state.lang_label])
